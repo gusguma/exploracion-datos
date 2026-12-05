@@ -7,6 +7,8 @@ from sklearn.svm import SVC
 from sklearn.metrics import accuracy_score, confusion_matrix, classification_report
 from sklearn.tree import DecisionTreeClassifier
 
+import matplotlib.pyplot as plt
+
 df = pd.read_csv('ev_battery_health.csv')
 
 # Mostrar las primeras cinco filas
@@ -192,3 +194,41 @@ print("\nCOMPARACION DE CLASIFICADORES")
 
 print("Exactitud SVM:", accuracy_score(y_test, y_pred_svm))
 print("Exactitud Decision Tree:", accuracy_score(y_test, y_pred_tree))
+
+# Calcular la matriz de correlacion
+correlaciones = X.corr()
+
+print("\nMATRIZ DE CORRELACION")
+print(correlaciones)
+
+# Obtener las correlaciones entre pares de variables
+pares = []
+
+for i in range(len(correlaciones.columns)):
+    for j in range(i + 1, len(correlaciones.columns)):
+        variable1 = correlaciones.columns[i]
+        variable2 = correlaciones.columns[j]
+        valor = correlaciones.iloc[i, j]
+        pares.append((variable1, variable2, valor))
+
+# Ordenar los pares por el valor absoluto de la correlacion
+pares.sort(key=lambda par: abs(par[2]), reverse=True)
+
+# Obtener los tres pares mas correlacionados
+mejores_pares = pares[:3]
+
+print("\nTRES PARES MAS CORRELACIONADOS:")
+
+for variable1, variable2, valor in mejores_pares:
+    print(variable1, "-", variable2, ":", valor)
+
+# Representar los tres pares de variables mas correlacionados
+for variable1, variable2, valor in mejores_pares:
+    plt.figure(figsize=(8, 6))
+    plt.scatter(X[variable1], X[variable2], c=y, cmap='viridis', alpha=0.5)
+    plt.xlabel(variable1)
+    plt.ylabel(variable2)
+    plt.title(f"Correlacion: {valor:.4f}")
+    plt.colorbar(ticks=[0, 1, 2], label='Riesgo de fallo')
+
+plt.show()
