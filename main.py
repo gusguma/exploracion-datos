@@ -1,6 +1,11 @@
 import pandas as pd
 import numpy as np
 
+from sklearn.model_selection import GroupShuffleSplit
+from sklearn.preprocessing import StandardScaler
+from sklearn.svm import SVC
+from sklearn.metrics import accuracy_score, confusion_matrix, classification_report
+
 df = pd.read_csv('ev_battery_health.csv')
 
 # Mostrar las primeras cinco filas
@@ -108,3 +113,50 @@ print(X.dtypes)
 print("\nValores nulos en X:", X.isna().sum().sum())
 print("Valores nulos en y:", y.isna().sum())
 
+# Separar los datos de entrenamiento y prueba por bateria
+split = GroupShuffleSplit(
+    n_splits=1,
+    test_size=0.2,
+    random_state=42
+)
+
+train_index, test_index = next(
+    split.split(X, y, groups=battery_ids)
+)
+
+X_train = X.iloc[train_index]
+X_test = X.iloc[test_index]
+
+y_train = y.iloc[train_index]
+y_test = y.iloc[test_index]
+
+# Mostrar las dimensiones de los conjuntos
+print("\nDatos de entrenamiento:", X_train.shape)
+print("Datos de prueba:", X_test.shape)
+
+# Estandarizar los datos para el clasificador SVM
+scaler = StandardScaler()
+
+X_train_scaled = scaler.fit_transform(X_train)
+X_test_scaled = scaler.transform(X_test)
+
+# Crear el clasificador SVM
+svm = SVC(kernel='rbf', class_weight='balanced')
+
+# Entrenar el clasificador
+svm.fit(X_train_scaled, y_train)
+
+# Realizar predicciones
+y_pred_svm = svm.predict(X_test_scaled)
+
+# Evaluar el clasificador SVM
+print("\nRESULTADOS DEL CLASIFICADOR SVM")
+
+print("\nExactitud:")
+print(accuracy_score(y_test, y_pred_svm))
+
+print("\nMatriz de confusion:")
+print(confusion_matrix(y_test, y_pred_svm))
+
+print("\nInforme de clasificacion:")
+print(classification_report(y_test, y_pred_svm))
