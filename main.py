@@ -231,4 +231,86 @@ for variable1, variable2, valor in mejores_pares:
     plt.title(f"Correlacion: {valor:.4f}")
     plt.colorbar(ticks=[0, 1, 2], label='Riesgo de fallo')
 
+# Representar las fronteras de decision para los tres mejores pares
+for variable1, variable2, valor in mejores_pares:
+
+    # Seleccionar las dos variables
+    X_train_par = X_train[[variable1, variable2]]
+    X_test_par = X_test[[variable1, variable2]]
+
+    # Estandarizar los datos
+    scaler_par = StandardScaler()
+
+    X_train_par_scaled = scaler_par.fit_transform(X_train_par)
+    X_test_par_scaled = scaler_par.transform(X_test_par)
+
+    # Crear y entrenar el clasificador SVC
+    svm_par = SVC(kernel='rbf', class_weight='balanced')
+    svm_par.fit(X_train_par_scaled, y_train)
+
+    # Realizar predicciones
+    y_pred_par = svm_par.predict(X_test_par_scaled)
+
+    # Mostrar la exactitud
+    print("\nSVC para:", variable1, "-", variable2)
+    print("Exactitud:", accuracy_score(y_test, y_pred_par))
+
+    # Obtener los limites de los ejes
+    x_min = X[variable1].min()
+    x_max = X[variable1].max()
+
+    y_min = X[variable2].min()
+    y_max = X[variable2].max()
+
+    # Crear una cuadricula de puntos
+    xx, yy = np.meshgrid(
+        np.linspace(x_min, x_max, 100),
+        np.linspace(y_min, y_max, 100)
+    )
+
+    # Preparar los puntos de la cuadricula
+    puntos = pd.DataFrame({
+        variable1: xx.ravel(),
+        variable2: yy.ravel()
+    })
+
+    # Estandarizar los puntos
+    puntos_scaled = scaler_par.transform(puntos)
+
+    # Predecir la clase de cada punto
+    Z = svm_par.predict(puntos_scaled)
+
+    # Recuperar las dimensiones de la cuadricula
+    Z = Z.reshape(xx.shape)
+
+    # Representar las regiones de decision
+    plt.figure(figsize=(8, 6))
+
+    plt.contourf(
+        xx, yy, Z,
+        levels=[-0.5, 0.5, 1.5, 2.5],
+        cmap='viridis',
+        alpha=0.3
+    )
+
+    # Representar los datos reales de prueba
+    plt.scatter(
+        X_test[variable1],
+        X_test[variable2],
+        c=y_test,
+        cmap='viridis',
+        alpha=0.7,
+        s=15
+    )
+
+    plt.xlabel(variable1)
+    plt.ylabel(variable2)
+
+    plt.title(
+        f"Fronteras de decision SVC\n"
+        f"Correlacion: {valor:.4f}"
+    )
+
+    plt.colorbar(ticks=[0, 1, 2], label='Riesgo de fallo')
+
 plt.show()
