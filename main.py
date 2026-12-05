@@ -5,6 +5,7 @@ from sklearn.model_selection import GroupShuffleSplit
 from sklearn.preprocessing import StandardScaler
 from sklearn.svm import SVC
 from sklearn.metrics import accuracy_score, confusion_matrix, classification_report
+from sklearn.tree import DecisionTreeClassifier
 
 df = pd.read_csv('ev_battery_health.csv')
 
@@ -160,3 +161,34 @@ print(confusion_matrix(y_test, y_pred_svm))
 
 print("\nInforme de clasificacion:")
 print(classification_report(y_test, y_pred_svm))
+
+# Crear el clasificador de arbol de decision
+tree = DecisionTreeClassifier(
+    criterion='entropy',
+    random_state=42,
+    class_weight='balanced'
+)
+
+# Entrenar el clasificador
+tree.fit(X_train, y_train)
+
+# Realizar predicciones
+y_pred_tree = tree.predict(X_test)
+
+# Evaluar el clasificador de arbol de decision
+print("\nRESULTADOS DEL CLASIFICADOR DECISION TREE")
+
+print("\nExactitud:")
+print(accuracy_score(y_test, y_pred_tree))
+
+print("\nMatriz de confusion:")
+print(confusion_matrix(y_test, y_pred_tree))
+
+print("\nInforme de clasificacion:")
+print(classification_report(y_test, y_pred_tree))
+
+# Comparar los clasificadores
+print("\nCOMPARACION DE CLASIFICADORES")
+
+print("Exactitud SVM:", accuracy_score(y_test, y_pred_svm))
+print("Exactitud Decision Tree:", accuracy_score(y_test, y_pred_tree))
