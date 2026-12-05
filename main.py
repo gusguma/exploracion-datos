@@ -59,5 +59,52 @@ print("Número de columnas:", df.shape[1])
 print("\nValores nulos después de la limpieza:")
 print(df.isna().sum().sum())
 
+# Identificar las variables categóricas
+variables_categoricas = df.select_dtypes(exclude='number').columns
 
+print("\nVariables categóricas:")
+print(variables_categoricas.tolist())
+
+# Mostrar los valores diferentes de cada variable
+print("\nNúmero de categorías por variable:")
+print(df[variables_categoricas].nunique())
+
+# Conservar los identificadores de las baterías
+battery_ids = df['battery_id']
+
+# Variables de entrada
+X = df.drop(columns=['battery_id', 'failure_risk_label'])
+
+# Variable objetivo
+y = df['failure_risk_label']
+
+# Transformar las variables categóricas de entrada a numéricas
+X = pd.get_dummies(X, dtype=int)
+
+# Transformar la variable objetivo a numérica
+y = y.map({
+    'Low': 0,
+    'Medium': 1,
+    'High': 2
+})
+
+# Mostrar las primeras filas después de la transformación
+print("\nVariables de entrada transformadas:")
+print(X.head())
+
+# Mostrar las dimensiones de las variables de entrada
+print("\nDimensiones de X:")
+print(X.shape)
+
+# Mostrar la distribución de la variable objetivo
+print("\nDistribución de las clases:")
+print(y.value_counts().sort_index())
+
+# Comprobar los tipos de datos
+print("\nTipos de datos después de la transformación:")
+print(X.dtypes)
+
+# Comprobar los valores nulos
+print("\nValores nulos en X:", X.isna().sum().sum())
+print("Valores nulos en y:", y.isna().sum())
 
